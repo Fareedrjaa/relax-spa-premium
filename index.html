@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Relax Spa | Premium Male Wellness Sanctuary</title>
+    <meta name="description" content="Premium male wellness sanctuary offering therapeutic massage, aromatherapy, and rejuvenation treatments in a luxurious private setting.">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧖</text></svg>">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&family=Montserrat:wght@200;300;400;500;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        gold: { 100: '#F9F1D8', 200: '#F0DEAA', 300: '#E6CB7D', 400: '#D4AF37', 500: '#C5A028', 600: '#A68520', 700: '#8B6D1F' },
+                        spa: { 50: '#FAF8F5', 100: '#F0EDE8', 200: '#E0DCD4', 800: '#1C1917', 900: '#0C0A09', 950: '#050403' }
+                    },
+                    fontFamily: { serif: ['Cormorant Garamond', 'serif'], sans: ['Montserrat', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Montserrat', sans-serif; background: #050403; color: #FAF8F5; overflow-x: hidden; }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0C0A09; }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #D4AF37, #8B6D1F); border-radius: 3px; }
+
+        .grain::before {
+            content: ''; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+            pointer-events: none; z-index: 9999;
+        }
+
+        .glass { background: rgba(255,255,255,0.03); backdrop-filter: blur(20px); border: 1px solid rgba(212,175,55,0.1); }
+        .glass-strong { background: rgba(12,10,9,0.7); backdrop-filter: blur(30px); border: 1px solid rgba(212,175,55,0.15); }
+
+        .text-glow { text-shadow: 0 0 40px rgba(212,175,55,0.3), 0 0 80px rgba(212,175,55,0.1); }
+        .text-gradient { background: linear-gradient(135deg, #F0DEAA, #D4AF37, #A68520); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+        @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+        @keyframes pulse-glow { 0%,100% { box-shadow: 0 0 20px rgba(212,175,55,0.2); } 50% { box-shadow: 0 0 40px rgba(212,175,55,0.4); } }
+        @keyframes shimmer { 0% { background-position: -200% center; } 100% { background-position: 200% center; } }
+
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-pulse-glow { animation: pulse-glow 3s ease-in-out infinite; }
+
+        .loader-overlay {
+            position: fixed; inset: 0; background: #050403; z-index: 10000;
+            display: flex; align-items: center; justify-content: center; flex-direction: column;
+            transition: opacity 0.8s ease, visibility 0.8s ease;
+        }
+        .loader-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .loader-line { width: 200px; height: 1px; background: rgba(212,175,55,0.2); position: relative; overflow: hidden; margin-top: 24px; }
+        .loader-line::after {
+            content: ''; position: absolute; left: -50%; width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, #D4AF37, transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        .nav-link { position: relative; }
+        .nav-link::after {
+            content: ''; position: absolute; bottom: -4px; left: 50%; width: 0; height: 1px;
+            background: #D4AF37; transition: all 0.3s ease; transform: translateX(-50%);
+        }
+        .nav-link:hover::after { width: 100%; }
+
+        .service-card {
+            position: relative; overflow: hidden; transition: all 0.5s cubic-bezier(0.4,0,0.2,1);
+        }
+        .service-card::before {
+            content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 0%, rgba(5,4,3,0.9) 100%);
+            z-index: 1; transition: opacity 0.5s ease;
+        }
+        .service-card:hover { transform: translateY(-8px); }
+        .service-card:hover::before { opacity: 0.7; }
+        .service-card .service-content { position: relative; z-index: 2; }
+
+        .magnetic-btn {
+            position: relative; display: inline-flex; align-items: center; gap: 12px;
+            padding: 16px 40px; background: linear-gradient(135deg, #D4AF37, #A68520);
+            color: #050403; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
+            font-size: 12px; border: none; cursor: pointer; overflow: hidden; transition: all 0.3s ease;
+        }
+        .magnetic-btn::before {
+            content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, #F0DEAA, #D4AF37);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .magnetic-btn:hover::before { opacity: 1; }
+        .magnetic-btn span { position: relative; z-index: 1; }
+        .magnetic-btn:hover { transform: scale(1.05); box-shadow: 0 20px 40px rgba(212,175,55,0.3); }
+
+        .form-input {
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(212,175,55,0.2);
+            padding: 16px 20px; color: #FAF8F5; width: 100%; transition: all 0.3s ease;
+            font-family: 'Montserrat', sans-serif; font-size: 14px;
+        }
+        .form-input:focus {
+            outline: none; border-color: #D4AF37;
+            box-shadow: 0 0 20px rgba(212,175,55,0.1);
+        }
+        .form-input::placeholder { color: rgba(250,248,245,0.4); }
+
+        .testimonial-card {
+            background: linear-gradient(135deg, rgba(212,175,55,0.05), rgba(255,255,255,0.02));
+            border: 1px solid rgba(212,175,55,0.1);
+        }
+
+        .gallery-item { position: relative; overflow: hidden; cursor: pointer; }
+        .gallery-item img { transition: transform 0.8s cubic-bezier(0.4,0,0.2,1); }
+        .gallery-item:hover img { transform: scale(1.1); }
+        .gallery-overlay {
+            position: absolute; inset: 0; background: rgba(5,4,3,0.7);
+            opacity: 0; transition: opacity 0.5s ease; display: flex; align-items: center; justify-content: center;
+        }
+        .gallery-item:hover .gallery-overlay { opacity: 1; }
+
+        .page-section { opacity: 0; transform: translateY(40px); }
+        .page-section.visible { opacity: 1; transform: translateY(0); transition: all 1s cubic-bezier(0.4,0,0.2,1); }
+
+        .mobile-menu {
+            position: fixed; inset: 0; background: #050403; z-index: 9998;
+            transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.4,0,0.2,1);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 32px;
+        }
+        .mobile-menu.open { transform: translateX(0); }
+    </style>
+</head>
+<body class="grain">
+    <!-- Loader -->
+    <div class="loader-overlay" id="loader">
+        <h1 class="font-serif text-4xl md:text-6xl text-gradient tracking-wider">RELAX SPA</h1>
+        <p class="font-sans text-xs tracking-[0.3em] text-gold-300 mt-4 uppercase">Premium Male Wellness</p>
+        <div class="loader-line"></div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 w-full z-50 transition-all duration-500" id="navbar">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 lg:h-24">
+                <a href="#home" class="font-serif text-2xl lg:text-3xl text-gradient tracking-wider">RELAX</a>
+
+                <div class="hidden lg:flex items-center gap-10">
+                    <a href="#home" class="nav-link text-xs tracking-[0.2em] uppercase text-gold-100 hover:text-gold-300 transition-colors">Home</a>
+                    <a href="#services" class="nav-link text-xs tracking-[0.2em] uppercase text-gold-100 hover:text-gold-300 transition-colors">Services</a>
+                    <a href="#therapists" class="nav-link text-xs tracking-[0.2em] uppercase text-gold-100 hover:text-gold-300 transition-colors">Therapists</a>
+                    <a href="#gallery" class="nav-link text-xs tracking-[0.2em] uppercase text-gold-100 hover:text-gold-300 transition-colors">Gallery</a>
+                    <a href="#pricing" class="nav-link text-xs tracking-[0.2em] uppercase text-gold-100 hover:text-gold-300 transition-colors">Pricing</a>
+                    <a href="#booking" class="magnetic-btn"><span>Book Now</span></a>
+                </div>
+
+                <button class="lg:hidden text-gold-400" id="menu-toggle">
+                    <i data-lucide="menu" class="w-6 h-6"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Mobile Menu -->
+    <div class="mobile-menu" id="mobile-menu">
+        <button class="absolute top-6 right-6 text-gold-400" id="menu-close">
+            <i data-lucide="x" class="w-8 h-8"></i>
+        </button>
+        <a href="#home" class="font-serif text-3xl text-gold-100 mobile-link">Home</a>
+        <a href="#services" class="font-serif text-3xl text-gold-100 mobile-link">Services</a>
+        <a href="#therapists" class="font-serif text-3xl text-gold-100 mobile-link">Therapists</a>
+        <a href="#gallery" class="font-serif text-3xl text-gold-100 mobile-link">Gallery</a>
+        <a href="#pricing" class="font-serif text-3xl text-gold-100 mobile-link">Pricing</a>
+        <a href="#booking" class="magnetic-btn mt-8"><span>Book Appointment</span></a>
+    </div>
+
+    <!-- Hero Section -->
+    <section id="home" class="relative min-h-screen flex items-center justify-center overflow-hidden">
+        <canvas id="hero-canvas" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;"></canvas>
+        <div class="absolute inset-0 bg-gradient-to-b from-spa-950/50 via-transparent to-spa-950 z-10"></div>
+
+        <div class="relative z-20 text-center px-6 max-w-5xl mx-auto">
+            <p class="text-gold-400 text-xs md:text-sm tracking-[0.4em] uppercase mb-6 opacity-0" id="hero-subtitle">Sanctuary of Serenity</p>
+            <h1 class="font-serif text-5xl md:text-7xl lg:text-9xl text-gold-100 leading-tight mb-8 opacity-0" id="hero-title">
+                Relax <span class="text-gradient italic">Spa</span>
+            </h1>
+            <p class="font-sans text-gold-200/70 text-sm md:text-base max-w-xl mx-auto mb-12 leading-relaxed opacity-0" id="hero-desc">
+                Experience the art of masculine wellness. Where ancient healing traditions meet modern luxury in an intimate sanctuary designed exclusively for men.
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center opacity-0" id="hero-cta">
+                <a href="#booking" class="magnetic-btn animate-pulse-glow"><span>Book Experience</span></a>
+                <a href="#services" class="px-10 py-4 border border-gold-400/30 text-gold-300 text-xs tracking-[0.2em] uppercase hover:bg-gold-400/10 transition-all">
+                    Explore Services
+                </a>
+            </div>
+        </div>
+
+        <div class="absolute bottom-10 left-1/2 -translate-x-1/2 z-20 animate-float opacity-0" id="hero-scroll">
+            <div class="w-[1px] h-16 bg-gradient-to-b from-gold-400 to-transparent mx-auto mb-4"></div>
+            <span class="text-gold-400/50 text-[10px] tracking-[0.3em] uppercase">Scroll</span>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="py-24 md:py-32 relative overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid lg:grid-cols-2 gap-16 items-center">
+                <div class="page-section">
+                    <p class="text-gold-400 text-xs tracking-[0.3em] uppercase mb-4">Our Philosophy</p>
+                    <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl text-gold-100 leading-tight mb-8">
+                        Where <span class="text-gradient italic">Relaxation</span><br>Meets Refinement
+                    </h2>
+                    <p class="text-gold-200/60 leading-relaxed mb-6">
+                        Nestled in the heart of the city, Relax Spa offers an exclusive retreat for the modern gentleman. Our sanctuary combines time-honored therapeutic techniques with contemporary wellness innovations.
+                    </p>
+                    <p class="text-gold-200/60 leading-relaxed mb-10">
+                        Every detail has been meticulously crafted to ensure complete privacy, comfort, and rejuvenation. From our hand-selected organic oils to our expertly trained male therapists, we deliver an unparalleled experience of masculine wellness.
+                    </p>
+                    <div class="flex gap-12">
+                        <div>
+                            <h3 class="font-serif text-3xl text-gold-400 mb-2">12+</h3>
+                            <p class="text-xs text-gold-200/50 tracking-wider uppercase">Years Experience</p>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-3xl text-gold-400 mb-2">50k+</h3>
+                            <p class="text-xs text-gold-200/50 tracking-wider uppercase">Happy Clients</p>
+                        </div>
+                        <div>
+                            <h3 class="font-serif text-3xl text-gold-400 mb-2">15</h3>
+                            <p class="text-xs text-gold-200/50 tracking-wider uppercase">Expert Therapists</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="page-section relative">
+                    <div class="aspect-[3/4] rounded-lg overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=800&q=80" alt="Spa Interior" class="w-full h-full object-cover" loading="lazy">
+                    </div>
+                    <div class="absolute -bottom-8 -left-8 w-48 h-48 border border-gold-400/20 rounded-lg -z-10"></div>
+                    <div class="absolute -top-8 -right-8 w-32 h-32 bg-gold-400/5 rounded-lg -z-10"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-24 md:py-32 relative">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-20 page-section">
+                <p class="text-gold-400 text-xs tracking-[0.3em] uppercase mb-4">Curated Treatments</p>
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl text-gold-100">
+                    Signature <span class="text-gradient italic">Services</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="service-card rounded-xl aspect-[4/5] page-section group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=600&q=80" alt="Deep Tissue Massage" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+                    <div class="service-content absolute bottom-0 left-0 right-0 p-8">
+                        <span class="text-gold-400 text-[10px] tracking-[0.3em] uppercase mb-2 block">90 min</span>
+                        <h3 class="font-serif text-2xl text-gold-100 mb-2 group-hover:text-gold-300 transition-colors">Deep Tissue Therapy</h3>
+                        <p class="text-gold-200/60 text-sm leading-relaxed mb-4">Intensive muscle treatment targeting chronic tension and deep-seated knots.</p>
+                        <span class="text-gold-400 text-sm tracking-wider">From $180 →</span>
+                    </div>
+                </div>
+
+                <div class="service-card rounded-xl aspect-[4/5] page-section group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=600&q=80" alt="Aromatherapy" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+                    <div class="service-content absolute bottom-0 left-0 right-0 p-8">
+                        <span class="text-gold-400 text-[10px] tracking-[0.3em] uppercase mb-2 block">75 min</span>
+                        <h3 class="font-serif text-2xl text-gold-100 mb-2 group-hover:text-gold-300 transition-colors">Aromatherapy Ritual</h3>
+                        <p class="text-gold-200/60 text-sm leading-relaxed mb-4">Essential oil blends combined with gentle flowing strokes for total relaxation.</p>
+                        <span class="text-gold-400 text-sm tracking-wider">From $150 →</span>
+                    </div>
+                </div>
+
+                <div class="service-card rounded-xl aspect-[4/5] page-section group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1507652313519-d4e9174996dd?w=600&q=80" alt="Hot Stone" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+                    <div class="service-content absolute bottom-0 left-0 right-0 p-8">
+                        <span class="text-gold-400 text-[10px] tracking-[0.3em] uppercase mb-2 block">120 min</span>
+                        <h3 class="font-serif text-2xl text-gold-100 mb-2 group-hover:text-gold-300 transition-colors">Hot Stone Journey</h3>
+                        <p class="text-gold-200/60 text-sm leading-relaxed mb-4">Heated basalt stones melt away tension while restoring energetic balance.</p>
+                        <span class="text-gold-400 text-sm tracking-wider">From $220 →</span>
+                    </div>
+                </div>
+
+                <div class="service-card rounded-xl aspect-[4/5] page-section group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1591343395082-e120087004b4?w=600&q=80" alt="Swedish Massage" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+                    <div class="service-content absolute bottom-0 left-0 right-0 p-8">
+                        <span class="text-gold-400 text-[10px] tracking-[0.3em] uppercase mb-2 block">60 min</span>
+                        <h3 class="font-serif text-2xl text-gold-100 mb-2 group-hover:text-gold-300 transition-colors">Swedish Classic</h3>
+                        <p class="text-gold-200/60 text-sm leading-relaxed mb-4">Traditional long strokes and kneading for improved circulation and relaxation.</p>
+                        <span class="text-gold-400 text-sm tracking-wider">From $120 →</span>
+                    </div>
+                </div>
+
+                <div class="service-card rounded-xl aspect-[4/5] page-section group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=600&q=80" alt="Facial Treatment" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+                    <div class="service-content absolute bottom-0 left-0 right-0 p-8">
+                        <span class="text-gold-400 text-[10px] tracking-[0.3em] uppercase mb-2 block">45 min</span>
+                        <h3 class="font-serif text-2xl text-gold-100 mb-2 group-hover:text-gold-300 transition-colors">Gentleman's Facial</h3>
+                        <p class="text-gold-200/60 text-sm leading-relaxed mb-4">Deep cleansing and hydration treatment tailored for masculine skin needs.</p>
+                        <span class="text-gold-400 text-sm tracking-wider">From $100 →</span>
+                    </div>
+                </div>
+
+                <div class="service-card rounded-xl aspect-[4/5] page-section group cursor-pointer">
+                    <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&q=80" alt="Body Scrub" class="absolute inset-0 w-full h-full object-cover" loading="lazy">
+                    <div class="service-content absolute bottom-0 left-0 right-0 p-8">
+                        <span class="text-gold-400 text-[10px] tracking-[0.3em] uppercase mb-2 block">60 min</span>
+                        <h3 class="font-serif text-2xl text-gold-100 mb-2 group-hover:text-gold-300 transition-colors">Exfoliation Ritual</h3>
+                        <p class="text-gold-200/60 text-sm leading-relaxed mb-4">Full-body scrub with organic ingredients to reveal refreshed, radiant skin.</p>
+                        <span class="text-gold-400 text-sm tracking-wider">From $130 →</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Therapists Section -->
+    <section id="therapists" class="py-24 md:py-32 relative bg-spa-900/30">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-20 page-section">
+                <p class="text-gold-400 text-xs tracking-[0.3em] uppercase mb-4">Expert Hands</p>
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl text-gold-100">
+                    Our <span class="text-gradient italic">Therapists</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-8">
+                <div class="page-section group">
+                    <div class="aspect-[3/4] rounded-xl overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=400&q=80" alt="Therapist" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-spa-950/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <h3 class="font-serif text-xl text-gold-100 mb-1">Marcus Chen</h3>
+                    <p class="text-gold-400/60 text-xs tracking-wider uppercase mb-3">Deep Tissue Specialist</p>
+                    <p class="text-gold-200/40 text-sm">8 years experience • Sports Therapy Certified</p>
+                </div>
+
+                <div class="page-section group">
+                    <div class="aspect-[3/4] rounded-xl overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400&q=80" alt="Therapist" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-spa-950/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <h3 class="font-serif text-xl text-gold-100 mb-1">David Park</h3>
+                    <p class="text-gold-400/60 text-xs tracking-wider uppercase mb-3">Aromatherapy Expert</p>
+                    <p class="text-gold-200/40 text-sm">6 years experience • Holistic Wellness</p>
+                </div>
+
+                <div class="page-section group">
+                    <div class="aspect-[3/4] rounded-xl overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=400&q=80" alt="Therapist" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-spa-950/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <h3 class="font-serif text-xl text-gold-100 mb-1">James Mitchell</h3>
+                    <p class="text-gold-400/60 text-xs tracking-wider uppercase mb-3">Hot Stone Master</p>
+                    <p class="text-gold-200/40 text-sm">10 years experience • Reiki Level 3</p>
+                </div>
+
+                <div class="page-section group">
+                    <div class="aspect-[3/4] rounded-xl overflow-hidden mb-6 relative">
+                        <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=400&q=80" alt="Therapist" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" loading="lazy">
+                        <div class="absolute inset-0 bg-gradient-to-t from-spa-950/80 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                    </div>
+                    <h3 class="font-serif text-xl text-gold-100 mb-1">Alex Rivera</h3>
+                    <p class="text-gold-400/60 text-xs tracking-wider uppercase mb-3">Swedish Specialist</p>
+                    <p class="text-gold-200/40 text-sm">7 years experience • Spa Therapy Degree</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Section -->
+    <section id="gallery" class="py-24 md:py-32">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-20 page-section">
+                <p class="text-gold-400 text-xs tracking-[0.3em] uppercase mb-4">Visual Journey</p>
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl text-gold-100">
+                    The <span class="text-gradient italic">Experience</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 auto-rows-[200px] md:auto-rows-[250px]">
+                <div class="gallery-item rounded-xl row-span-2 page-section">
+                    <img src="https://images.unsplash.com/photo-1552693673-1bf958298935?w=600&q=80" alt="Spa Room" class="w-full h-full object-cover" loading="lazy">
+                    <div class="gallery-overlay rounded-xl">
+                        <span class="font-serif text-2xl text-gold-100">Private Suites</span>
+                    </div>
+                </div>
+                <div class="gallery-item rounded-xl page-section">
+                    <img src="https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=400&q=80" alt="Treatment" class="w-full h-full object-cover" loading="lazy">
+                    <div class="gallery-overlay rounded-xl">
+                        <span class="font-serif text-xl text-gold-100">Therapy Room</span>
+                    </div>
+                </div>
+                <div class="gallery-item rounded-xl page-section">
+                    <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?w=400&q=80" alt="Oils" class="w-full h-full object-cover" loading="lazy">
+                    <div class="gallery-overlay rounded-xl">
+                        <span class="font-serif text-xl text-gold-100">Organic Oils</span>
+                    </div>
+                </div>
+                <div class="gallery-item rounded-xl row-span-2 page-section">
+                    <img src="https://images.unsplash.com/photo-1540555700478-4be289fbecef?w=600&q=80" alt="Relaxation" class="w-full h-full object-cover" loading="lazy">
+                    <div class="gallery-overlay rounded-xl">
+                        <span class="font-serif text-2xl text-gold-100">Relaxation Area</span>
+                    </div>
+                </div>
+                <div class="gallery-item rounded-xl page-section">
+                    <img src="https://images.unsplash.com/photo-1570172619644-dfd03ed5d881?w=400&q=80" alt="Products" class="w-full h-full object-cover" loading="lazy">
+                    <div class="gallery-overlay rounded-xl">
+                        <span class="font-serif text-xl text-gold-100">Premium Products</span>
+                    </div>
+                </div>
+                <div class="gallery-item rounded-xl page-section">
+                    <img src="https://images.unsplash.com/photo-1544161515-4ab6ce6db874?w=400&q=80" alt="Massage" class="w-full h-full object-cover" loading="lazy">
+                    <div class="gallery-overlay rounded-xl">
+                        <span class="font-serif text-xl text-gold-100">Treatment</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section -->
+    <section id="pricing" class="py-24 md:py-32 relative bg-spa-900/30">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-20 page-section">
+                <p class="text-gold-400 text-xs tracking-[0.3em] uppercase mb-4">Investment</p>
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl text-gold-100">
+                    Wellness <span class="text-gradient italic">Plans</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8 max-w-5xl mx-auto">
+                <div class="glass rounded-2xl p-8 page-section hover:border-gold-400/30 transition-all duration-500">
+                    <h3 class="font-serif text-2xl text-gold-100 mb-2">Essential</h3>
+                    <p class="text-gold-200/40 text-sm mb-6">Perfect for first-time visitors</p>
+                    <div class="mb-8">
+                        <span class="font-serif text-5xl text-gold-400">$120</span>
+                        <span class="text-gold-200/40 text-sm">/session</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>60 min Swedish Massage</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Aromatherapy Steam</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Herbal Tea Service</li>
+                        <li class="flex items-center gap-3 text-gold-200/40 text-sm"><i data-lucide="x" class="w-4 h-4 text-gold-200/20"></i>Private Suite</li>
+                    </ul>
+                    <button class="w-full py-3 border border-gold-400/30 text-gold-300 text-xs tracking-[0.2em] uppercase hover:bg-gold-400/10 transition-all rounded-lg">Select Plan</button>
+                </div>
+
+                <div class="glass-strong rounded-2xl p-8 page-section border-gold-400/40 relative transform md:-translate-y-4">
+                    <div class="absolute -top-4 left-1/2 -translate-x-1/2 bg-gold-400 text-spa-950 text-[10px] tracking-wider uppercase px-4 py-1 rounded-full font-semibold">Most Popular</div>
+                    <h3 class="font-serif text-2xl text-gold-100 mb-2">Signature</h3>
+                    <p class="text-gold-200/40 text-sm mb-6">Our complete experience</p>
+                    <div class="mb-8">
+                        <span class="font-serif text-5xl text-gold-400">$280</span>
+                        <span class="text-gold-200/40 text-sm">/session</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>90 min Deep Tissue</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Hot Stone Therapy</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Private Luxury Suite</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Champagne & Truffles</li>
+                    </ul>
+                    <button class="magnetic-btn w-full justify-center rounded-lg"><span>Book Now</span></button>
+                </div>
+
+                <div class="glass rounded-2xl p-8 page-section hover:border-gold-400/30 transition-all duration-500">
+                    <h3 class="font-serif text-2xl text-gold-100 mb-2">Membership</h3>
+                    <p class="text-gold-200/40 text-sm mb-6">Monthly wellness commitment</p>
+                    <div class="mb-8">
+                        <span class="font-serif text-5xl text-gold-400">$499</span>
+                        <span class="text-gold-200/40 text-sm">/month</span>
+                    </div>
+                    <ul class="space-y-4 mb-8">
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>4 Sessions Monthly</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Any Treatment Choice</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Priority Booking</li>
+                        <li class="flex items-center gap-3 text-gold-200/70 text-sm"><i data-lucide="check" class="w-4 h-4 text-gold-400"></i>Guest Pass (1/month)</li>
+                    </ul>
+                    <button class="w-full py-3 border border-gold-400/30 text-gold-300 text-xs tracking-[0.2em] uppercase hover:bg-gold-400/10 transition-all rounded-lg">Join Membership</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="py-24 md:py-32">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-20 page-section">
+                <p class="text-gold-400 text-xs tracking-[0.3em] uppercase mb-4">Client Stories</p>
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl text-gold-100">
+                    Words of <span class="text-gradient italic">Appreciation</span>
+                </h2>
+            </div>
+
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="testimonial-card rounded-2xl p-8 page-section">
+                    <div class="flex gap-1 mb-6">
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                    </div>
+                    <p class="text-gold-200/70 leading-relaxed mb-6 italic">"The most refined spa experience I've encountered. The attention to detail and complete discretion makes this my weekly sanctuary."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gold-400/20 flex items-center justify-center">
+                            <span class="font-serif text-gold-400">RK</span>
+                        </div>
+                        <div>
+                            <h4 class="text-gold-100 font-medium text-sm">Robert K.</h4>
+                            <p class="text-gold-200/40 text-xs">Business Executive</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card rounded-2xl p-8 page-section">
+                    <div class="flex gap-1 mb-6">
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                    </div>
+                    <p class="text-gold-200/70 leading-relaxed mb-6 italic">"Marcus has magic hands. After years of sports injuries, I've finally found relief. The private suites are world-class."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gold-400/20 flex items-center justify-center">
+                            <span class="font-serif text-gold-400">JT</span>
+                        </div>
+                        <div>
+                            <h4 class="text-gold-100 font-medium text-sm">James T.</h4>
+                            <p class="text-gold-200/40 text-xs">Professional Athlete</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="testimonial-card rounded-2xl p-8 page-section">
+                    <div class="flex gap-1 mb-6">
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                        <i data-lucide="star" class="w-4 h-4 text-gold-400 fill-gold-400"></i>
+                    </div>
+                    <p class="text-gold-200/70 leading-relaxed mb-6 italic">"A hidden gem in the city. The membership is worth every penny. I leave feeling renewed after every visit."</p>
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-full bg-gold-400/20 flex items-center justify-center">
+                            <span class="font-serif text-gold-400">AL</span>
+                        </div>
+                        <div>
+                            <h4 class="text-gold-100 font-medium text-sm">Andrew L.</h4>
+                            <p class="text-gold-200/40 text-xs">Creative Director</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Booking Section -->
+    <section id="booking" class="py-24 md:py-32 relative overflow-hidden">
+        <div class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1600334089648-b0d9d3028eb2?w=1920&q=80')] bg-cover bg-center opacity-10"></div>
+        <div class="absolute inset-0 bg-gradient-to-b from-spa-950 via-spa-950/95 to-spa-950"></div>
+
+        <div class="relative z-10 max-w-4xl mx-auto px-6 lg:px-8">
+            <div class="text-center mb-16 page-section">
+                <p class="text-gold-400 text-xs tracking-[0.3em] uppercase mb-4">Reserve Your Session</p>
+                <h2 class="font-serif text-4xl md:text-5xl lg:text-6xl text-gold-100">
+                    Begin Your <span class="text-gradient italic">Journey</span>
+                </h2>
+            </div>
+
+            <form class="glass-strong rounded-3xl p-8 md:p-12 page-section space-y-6" id="booking-form">
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-gold-200/60 text-xs tracking-wider uppercase mb-2 block">Full Name</label>
+                        <input type="text" class="form-input rounded-lg" placeholder="John Doe" required>
+                    </div>
+                    <div>
+                        <label class="text-gold-200/60 text-xs tracking-wider uppercase mb-2 block">Phone</label>
+                        <input type="tel" class="form-input rounded-lg" placeholder="+1 (555) 000-0000" required>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-gold-200/60 text-xs tracking-wider uppercase mb-2 block">Email</label>
+                        <input type="email" class="form-input rounded-lg" placeholder="john@example.com" required>
+                    </div>
+                    <div>
+                        <label class="text-gold-200/60 text-xs tracking-wider uppercase mb-2 block">Preferred Date</label>
+                        <input type="date" class="form-input rounded-lg" required>
+                    </div>
+                </div>
+
+                <div class="grid md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="text-gold-200/60 text-xs tracking-wider uppercase mb-2 block">Service</label>
+                        <select class="form-input rounded-lg" required>
+                            <option value="">Select Treatment</option>
+                            <option>Deep Tissue Therapy - $180</option>
+                            <option>Aromatherapy Ritual - $150</option>
+                            <option>Hot Stone Journey - $220</option>
+                            <option>Swedish Classic - $120</option>
+                            <option>Gentleman's Facial - $100</option>
+                            <option>Exfoliation Ritual - $130</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="text-gold-200/60 text-xs tracking-wider uppercase mb-2 block">Therapist Preference</label>
+                        <select class="form-input rounded-lg">
+                            <option value="">No Preference</option>
+                            <option>Marcus Chen</option>
+                            <option>David Park</option>
+                            <option>James Mitchell</option>
+                            <option>Alex Rivera</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="text-gold-200/60 text-xs tracking-wider uppercase mb-2 block">Special Requests</label>
+                    <textarea class="form-input rounded-lg h-32 resize-none" placeholder="Any specific requirements or preferences..."></textarea>
+                </div>
+
+                <button type="submit" class="magnetic-btn w-full justify-center rounded-lg py-5">
+                    <span>Confirm Reservation</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </button>
+
+                <p class="text-center text-gold-200/30 text-xs">We will confirm your appointment within 2 hours</p>
+            </form>
+        </div>
+    </section>
+
+    <!-- Contact / Footer -->
+    <footer class="bg-spa-950 border-t border-gold-400/10 pt-20 pb-10">
+        <div class="max-w-7xl mx-auto px-6 lg:px-8">
+            <div class="grid md:grid-cols-4 gap-12 mb-16">
+                <div class="md:col-span-2">
+                    <h3 class="font-serif text-3xl text-gradient mb-4">RELAX SPA</h3>
+                    <p class="text-gold-200/50 leading-relaxed max-w-md mb-6">
+                        A premium wellness sanctuary dedicated to masculine rejuvenation. Experience the perfect blend of therapeutic expertise and luxurious comfort.
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-10 h-10 rounded-full border border-gold-400/20 flex items-center justify-center text-gold-400 hover:bg-gold-400/10 transition-all">
+                            <i data-lucide="instagram" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full border border-gold-400/20 flex items-center justify-center text-gold-400 hover:bg-gold-400/10 transition-all">
+                            <i data-lucide="facebook" class="w-4 h-4"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full border border-gold-400/20 flex items-center justify-center text-gold-400 hover:bg-gold-400/10 transition-all">
+                            <i data-lucide="twitter" class="w-4 h-4"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="text-gold-100 text-xs tracking-[0.2em] uppercase mb-6">Location</h4>
+                    <p class="text-gold-200/50 text-sm leading-relaxed">
+                        123 Serenity Lane<br>
+                        Downtown District<br>
+                        New York, NY 10001<br><br>
+                        <span class="text-gold-400">+1 (555) 123-4567</span>
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-gold-100 text-xs tracking-[0.2em] uppercase mb-6">Hours</h4>
+                    <p class="text-gold-200/50 text-sm leading-relaxed">
+                        Mon - Fri: 10am - 10pm<br>
+                        Saturday: 9am - 11pm<br>
+                        Sunday: 11am - 8pm<br><br>
+                        <span class="text-gold-400/60 text-xs">Private appointments available</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="border-t border-gold-400/10 pt-8 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gold-200/30 text-xs">© 2025 Relax Spa. All rights reserved.</p>
+                <div class="flex gap-6">
+                    <a href="#" class="text-gold-200/30 text-xs hover:text-gold-400 transition-colors">Privacy Policy</a>
+                    <a href="#" class="text-gold-200/30 text-xs hover:text-gold-400 transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Loader
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.getElementById('loader').classList.add('hidden');
+                initAnimations();
+            }, 2000);
+        });
+
+        // Navbar Scroll Effect
+        const navbar = document.getElementById('navbar');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 100) {
+                navbar.classList.add('glass-strong');
+            } else {
+                navbar.classList.remove('glass-strong');
+            }
+        });
+
+        // Mobile Menu
+        const menuToggle = document.getElementById('menu-toggle');
+        const menuClose = document.getElementById('menu-close');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        menuToggle.addEventListener('click', () => mobileMenu.classList.add('open'));
+        menuClose.addEventListener('click', () => mobileMenu.classList.remove('open'));
+        mobileLinks.forEach(link => link.addEventListener('click', () => mobileMenu.classList.remove('open')));
+
+        // Three.js Hero Background
+        function initHeroCanvas() {
+            const canvas = document.getElementById('hero-canvas');
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
+            const particlesGeometry = new THREE.BufferGeometry();
+            const particlesCount = 200;
+            const posArray = new Float32Array(particlesCount * 3);
+
+            for(let i = 0; i < particlesCount * 3; i++) {
+                posArray[i] = (Math.random() - 0.5) * 10;
+            }
+
+            particlesGeometry.setAttribute('position', new THREE.BufferAttribute(posArray, 3));
+
+            const particlesMaterial = new THREE.PointsMaterial({
+                size: 0.02,
+                color: 0xd4af37,
+                transparent: true,
+                opacity: 0.6
+            });
+
+            const particlesMesh = new THREE.Points(particlesGeometry, particlesMaterial);
+            scene.add(particlesMesh);
+
+            camera.position.z = 3;
+
+            let mouseX = 0, mouseY = 0;
+            document.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+                mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            });
+
+            function animate() {
+                requestAnimationFrame(animate);
+                particlesMesh.rotation.x += 0.0005;
+                particlesMesh.rotation.y += 0.0005;
+                particlesMesh.rotation.x += mouseY * 0.001;
+                particlesMesh.rotation.y += mouseX * 0.001;
+                renderer.render(scene, camera);
+            }
+            animate();
+
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
+        }
+
+        // GSAP Animations
+        function initAnimations() {
+            gsap.registerPlugin(ScrollTrigger);
+
+            gsap.to('#hero-subtitle', { opacity: 1, y: 0, duration: 1, delay: 0.2 });
+            gsap.to('#hero-title', { opacity: 1, y: 0, duration: 1.2, delay: 0.4, ease: 'power3.out' });
+            gsap.to('#hero-desc', { opacity: 1, y: 0, duration: 1, delay: 0.6 });
+            gsap.to('#hero-cta', { opacity: 1, y: 0, duration: 1, delay: 0.8 });
+            gsap.to('#hero-scroll', { opacity: 1, duration: 1, delay: 1.2 });
+
+            const sections = document.querySelectorAll('.page-section');
+            sections.forEach((section, index) => {
+                gsap.to(section, {
+                    scrollTrigger: {
+                        trigger: section,
+                        start: 'top 85%',
+                        toggleActions: 'play none none none'
+                    },
+                    opacity: 1,
+                    y: 0,
+                    duration: 0.8,
+                    delay: index % 3 * 0.1,
+                    ease: 'power2.out',
+                    onStart: () => section.classList.add('visible')
+                });
+            });
+        }
+
+        initHeroCanvas();
+
+        document.getElementById('booking-form').addEventListener('submit', (e) => {
+            e.preventDefault();
+            alert('Thank you for your reservation! We will contact you shortly to confirm your appointment.');
+        });
+
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function(e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
